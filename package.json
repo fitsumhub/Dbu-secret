@@ -1,0 +1,28 @@
+{
+  "name": "dbu-confessions",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "dev": "vite",
+    "dev:api": "pnpm --filter @dbu/api dev",
+    "dev:bot": "pnpm --filter @dbu/bot dev",
+    "dev:admin": "pnpm --filter @dbu/admin dev",
+    "db:migrate": "pnpm --filter @dbu/database migrate",
+    "db:seed": "pnpm --filter @dbu/database seed"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.21"
+  }
+}
