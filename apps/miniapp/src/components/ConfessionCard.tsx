@@ -8,7 +8,7 @@ import { ConfessionMedia } from './ConfessionMedia';
 import { IconChevron, IconComment, IconShare } from './Icons';
 import { ReactionBadge } from './Reactions';
 import { haptic, webApp } from '../telegram';
-import { readAdultOk, readReaction, writeAdultOk, writeReaction } from '../storage';
+import { localReactionCounts, readAdultOk, readReaction, writeAdultOk, writeReaction } from '../storage';
 
 interface Props {
   confession: Confession;
@@ -27,7 +27,7 @@ const REACTIONS: { kind: ReactionKind; label: string; labelAm: string }[] = [
 
 export function ConfessionCard({ confession, lang, onToast, anchorId }: Props) {
   const [mine, setMine] = useState<ReactionKind | null>(() => readReaction(confession.id));
-  const [counts, setCounts] = useState(confession.reactions);
+  const [counts, setCounts] = useState(() => localReactionCounts(confession.id, confession.reactions));
   const [comments, setComments] = useState(confession.comments);
   const [openComments, setOpenComments] = useState(false);
   const [expanded, setExpanded] = useState(false);

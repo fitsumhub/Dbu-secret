@@ -20,6 +20,7 @@
   --cat-career: #b8791c;
   --cat-funny: #d9732a;
   --cat-other: #6f6a5e;
+  --danger: #b4453c;
   --card-shadow: 0 1px 2px rgba(34, 32, 28, 0.04), 0 10px 28px -18px rgba(34, 32, 28, 0.35);
   --radius-lg: 20px;
   --radius-md: 16px;
@@ -51,6 +52,7 @@ html[data-scheme='dark'] {
   --cat-career: #e0b063;
   --cat-funny: #f0a06a;
   --cat-other: #a49d8d;
+  --danger: #f0907f;
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px -18px rgba(0, 0, 0, 0.7);
 }
 
@@ -1121,6 +1123,15 @@ textarea::placeholder {
 .hint-box svg {
   flex-shrink: 0;
   color: var(--tg-button);
+}
+
+.sheet-alert {
+  padding: 6px 16px 0;
+  background: var(--tg-bg);
+}
+
+.sheet-alert .hint-box {
+  margin-top: 0;
 }
 
 .sheet-foot {
@@ -5280,6 +5291,85 @@ html[data-scheme='dark'] {
   color: var(--tg-hint);
 }
 
+.ref-linkrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--tg-line-strong);
+  background: color-mix(in srgb, var(--tg-card) 72%, transparent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+}
+
+.ref-linkrow:active {
+  transform: scale(0.99);
+}
+
+.ref-linkrow:focus-visible {
+  outline: 2px solid var(--tg-button);
+  outline-offset: 2px;
+}
+
+.ref-linkrow-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--tg-button);
+}
+
+.ref-linkrow-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.ref-linkrow-text small {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tg-hint);
+}
+
+.ref-linkrow-text b {
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tg-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ref-linkrow-action {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--tg-button);
+}
+
+.ref-linkrow.is-copied {
+  border-style: solid;
+  border-color: var(--tg-button);
+  background: var(--accent-soft);
+}
+
+.ref-linkhint {
+  margin: 5px 1px 0;
+  font-size: 10.5px;
+  color: var(--tg-hint);
+}
+
 .ref-actions {
   display: flex;
   gap: 8px;
@@ -5292,7 +5382,7 @@ html[data-scheme='dark'] {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 12px;
   border: 1px solid transparent;
@@ -5318,6 +5408,12 @@ html[data-scheme='dark'] {
   background: var(--tg-card);
   border-color: var(--tg-line-strong);
   color: var(--tg-text);
+}
+
+.ref-btn-ghost.is-copied {
+  background: var(--accent-soft);
+  border-color: var(--tg-button);
+  color: var(--tg-button);
 }
 
 .ref-btn:disabled {
@@ -5398,31 +5494,103 @@ html[data-scheme='dark'] {
   color: var(--tg-hint);
 }
 
-.ref-tiers {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  margin-top: 10px;
+.ref-ladder {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 16px 0 2px;
+  padding: 0;
+  list-style: none;
 }
 
-.ref-tier {
+.ref-ladder::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tg-line-strong);
+}
+
+.ref-ladder-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 2px;
+  text-align: center;
+}
+
+.ref-ladder-dot {
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
   border-radius: 50%;
+  border: 2px solid var(--tg-card);
   background: var(--chip);
-  font-size: 12px;
-  font-weight: 750;
   color: var(--tg-hint);
-  opacity: 0.55;
-  transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  font-size: 11px;
+  font-weight: 750;
+  box-shadow: 0 0 0 1px var(--tg-line-strong);
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.ref-tier-reached {
-  opacity: 1;
+.ref-ladder-step strong {
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--tg-hint);
+}
+
+.ref-ladder-step small {
+  font-size: 9.5px;
+  letter-spacing: 0.01em;
+  color: var(--tg-hint);
+}
+
+.ref-ladder-step.is-reached .ref-ladder-dot {
+  background: var(--tg-button);
+  color: var(--tg-button-text);
+  box-shadow: 0 0 0 1px var(--tg-button);
+}
+
+.ref-ladder-step.is-reached strong {
+  color: var(--tg-text);
+}
+
+.ref-ladder-step.is-current .ref-ladder-dot {
+  box-shadow: 0 0 0 1px var(--tg-button), 0 0 0 5px var(--accent-soft);
+}
+
+.ref-ladder-step.is-next .ref-ladder-dot {
+  background: var(--tg-card);
+  color: var(--tg-button);
+  box-shadow: 0 0 0 1px var(--tg-line-strong), 0 0 0 5px transparent;
+}
+
+.ref-ladder-step.is-next strong {
+  color: var(--tg-text);
+}
+
+.ref-ladder-next {
+  margin-top: 1px;
+  padding: 1px 6px;
+  border-radius: 999px;
   background: var(--accent-soft);
   color: var(--tg-button);
+  font-size: 8.5px;
+  font-style: normal;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .ref-tier-mark {
@@ -5509,7 +5677,7 @@ html[data-scheme='dark'] {
 .ref-form input {
   flex: 1;
   min-width: 0;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 11px;
   border-radius: 12px;
   border: 1px solid var(--tg-line-strong);
@@ -5526,14 +5694,14 @@ html[data-scheme='dark'] {
 }
 
 .ref-form input[aria-invalid='true'] {
-  border-color: #b4453c;
+  border-color: var(--danger);
 }
 
 .ref-error {
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 1.4;
-  color: #b4453c;
+  color: var(--danger);
 }
 
 .ref-ok {
@@ -5572,8 +5740,9 @@ html[data-scheme='dark'] {
 
 @media (prefers-reduced-motion: reduce) {
   .ref-btn,
+  .ref-linkrow,
   .ref-progress-fill,
-  .ref-tier {
+  .ref-ladder-dot {
     transition: none;
   }
   .ref-btn:active {

@@ -1,4 +1,4 @@
-import type { CommentMedia } from './data';
+import type { CommentItem, CommentMedia, Reactions } from './data';
 
 const PREFIX = 'dbu-mini:';
 
@@ -34,6 +34,17 @@ export function writeReaction(confessionId: string, kind: LocalReaction | null):
   writeJson('reactions', map);
 }
 
+/*
+ * Sample confessions keep their tally on this device only, so a reaction
+ * restored from storage has to be added back to the seeded count. Live
+ * confessions get their tally (reaction included) from the API.
+ */
+export function localReactionCounts(confessionId: string, base: Reactions): Reactions {
+  const saved = readReaction(confessionId);
+  if (!saved || !confessionId.startsWith('demo-')) return base;
+  return { ...base, [saved]: base[saved] + 1 };
+}
+
 export interface LocalComment {
   id: string;
   content: string;
@@ -44,9 +55,10 @@ export interface LocalComment {
   media?: CommentMedia;
 }
 
-export function readComments(confessionId: string): LocalComment[] {
+export function readComments(confessionId: string): CommentItem[] {
   const map = readJson<Record<string, LocalComment[]>>('comments', {});
-  return map[confessionId] ?? [];
+  /* Everything in the local store was written on this device, so it is the reader's own. */
+  return (map[confessionId] ?? []).map((comment) => ({ ...comment, mine: !comment.asConfessor }));
 }
 
 export function appendComment(confessionId: string, comment: LocalComment): void {
@@ -69,8 +81,13 @@ function readClaimed(): string[] {
   return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : [];
 }
 
+/** Same normal form `validateAlias` produces, so spacing cannot dodge a reserved name. */
+function aliasKey(alias: string): string {
+  return alias.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
 function claimAlias(alias: string): void {
-  const key = alias.trim().toLowerCase();
+  const key = aliasKey(alias);
   const list = readClaimed();
   if (list.includes(key)) return;
   list.push(key);
@@ -78,7 +95,7 @@ function claimAlias(alias: string): void {
 }
 
 export function aliasTaken(alias: string): boolean {
-  return readClaimed().includes(alias.trim().toLowerCase());
+  return readClaimed().includes(aliasKey(alias));
 }
 
 /* Names this device has already used: its owner may take them back. */
@@ -90,7 +107,7 @@ function readOwn(): string[] {
 }
 
 function rememberOwn(alias: string): void {
-  const key = alias.trim().toLowerCase();
+  const key = aliasKey(alias);
   const list = readOwn();
   if (list.includes(key)) return;
   list.push(key);
@@ -99,7 +116,7 @@ function rememberOwn(alias: string): void {
 
 /** True when this name was picked on this device before. */
 export function aliasOwned(alias: string): boolean {
-  return readOwn().includes(alias.trim().toLowerCase());
+  return readOwn().includes(aliasKey(alias));
 }
 
 export function writeAlias(alias: string | null): void {

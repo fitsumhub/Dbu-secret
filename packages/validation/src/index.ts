@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { CATEGORIES, LANGUAGES } from '@dbu/types';
+import { CATEGORY_SLUGS, LANGUAGES } from '@dbu/types';
 
 export const confessionContentSchema = z
   .string()
   .trim()
   .min(10, { message: 'A confession must be at least 10 characters.' });
 
-export const categorySlugSchema = z.enum(CATEGORIES.map((c) => slugify(c)) as [string, ...string[]]);
+export const categorySlugSchema = z.enum(CATEGORY_SLUGS);
 
 export function slugify(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');

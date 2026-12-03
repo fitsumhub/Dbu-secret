@@ -8,3 +8,7 @@
 - Headless file-input uploads are not exercisable; seed `localStorage['dbu-mini:avatar']` with a `data:image/*` URL to test the avatar-set state.
 - `pnpm --filter @dbu/miniapp typecheck` fails with ERR_PNPM_PACKAGE_MANAGER_NO_IMPORTER (lockfile importer mismatch); use `cd apps/miniapp && npx tsc --noEmit`.
 - The `telegram-web-app.js` script tag in `dist/index.html` is fine to strip for local checks; the app degrades outside Telegram.
+
+## Guards (added after a mistake repeated)
+- Before calling UI work done, render it in the browser at 390px and 1280px and check overflow, clipped text, overlap and contrast.
+- Never report success while a current check fails; name the failing check in the final message.

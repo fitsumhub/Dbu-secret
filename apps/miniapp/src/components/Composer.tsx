@@ -181,8 +181,8 @@ export function Composer({ lang, onClose, onSent }: Props) {
           )}
           <div className="hint-box"><IconLock width={18} height={18} /><span>{lang === 'am' ? 'የቴሌግራም ስምህ፣ የመገለጫ ፎቶህ እና መታወቂያህ ከጽሑፉ ጋር አይታተሙም።' : 'Your Telegram name, profile picture and ID are not displayed with your post.'}</span></div>
           <div className="tips" aria-label="Posting rules">{(lang === 'am' ? ['ስም አይጥቀስ', 'ማስፈራሪያ አይፈቀድም', 'ከመታተሙ በፊት ይታያል'] : ['No names', 'No threats', 'Reviewed first']).map((tip) => <span className="tip" key={tip}>{tip}</span>)}</div>
-          {error && <div className="hint-box" role="alert"><IconClose width={16} height={16} /><span>{error}</span></div>}
         </div>
+        {error && <div className="sheet-alert"><div className="hint-box" role="alert"><IconClose width={16} height={16} /><span>{error}</span></div></div>}
         <div className="sheet-foot">
           <button className="ghost" disabled={sending} onClick={onClose}>{lang === 'am' ? 'ሰርዝ' : 'Cancel'}</button>
           <button className="primary" disabled={!valid} onClick={() => void submit()} data-busy={sending}>{sending ? <span className="spinner" aria-hidden="true" /> : <IconSend width={17} height={17} />}<span role="status">{sending ? (lang === 'am' ? 'በመላክ ላይ…' : 'Sending…') : lang === 'am' ? 'ላክ' : 'Send for review'}</span></button>

@@ -22,6 +22,24 @@ export const CATEGORIES = [
 
 export type CategoryName = (typeof CATEGORIES)[number];
 
+/** Canonical category slugs, shared by the seed, the API contract and the Mini App. */
+export const CATEGORY_SLUGS = [
+  'crush',
+  'love-relationships',
+  'sex',
+  'friendship',
+  'school',
+  'career',
+  'personal',
+  'family',
+  'money',
+  'faith',
+  'funny',
+  'other',
+] as const;
+
+export type CategorySlug = (typeof CATEGORY_SLUGS)[number];
+
 export const USER_ROLES = ['student', 'moderator', 'admin', 'super_admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 

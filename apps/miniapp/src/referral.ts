@@ -204,8 +204,20 @@ export function tierFor(referrals: number): { current: ReferralTier; next: Refer
   return { current, next };
 }
 
-export function inviteText(code: string, lang: Lang): string {
+export function inviteLink(code: string): string {
+  if (typeof window === 'undefined') return `?ref=${encodeURIComponent(code)}`;
+  const url = new URL(window.location.href);
+  url.hash = '';
+  url.search = `?ref=${encodeURIComponent(code)}`;
+  return url.toString();
+}
+
+export function inviteMessage(code: string, lang: Lang): string {
   return lang === 'am'
     ? `DBU ምስጢሮችን አንብቤያለሁ — ስም ሳይገለጽ የሚነገር እውነት። በኮዴ ተቀላቀል፡ ${code}`
     : `I read DBU Confessions — honest posts, no names. Join me with my invite code ${code}.`;
+}
+
+export function inviteText(code: string, lang: Lang): string {
+  return `${inviteMessage(code, lang)} — ${inviteLink(code)}`;
 }

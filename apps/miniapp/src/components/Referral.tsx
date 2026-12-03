@@ -5,6 +5,8 @@ import {
   captureIncomingReferral,
   claimReward,
   confirmFriend,
+  inviteLink,
+  inviteMessage,
   inviteText,
   readProgram,
   readReferral,
@@ -16,7 +18,7 @@ import {
   type ReferralProgram,
   type ReferralState,
 } from '../referral';
-import { IconCheck, IconClose, IconCopy, IconLock, IconSend, IconShare, IconSparkle } from './Icons';
+import { IconCheck, IconClose, IconCopy, IconLink, IconLock, IconSend, IconShare, IconSparkle } from './Icons';
 
 interface Props {
   lang: Lang;
@@ -35,9 +37,17 @@ const copy = {
     yourCode: 'Your invite code',
     codeHint: 'Friends type this code on the Invite screen, or open the app through your link.',
     copyCode: 'Copy code',
+    copyLink: 'Copy link',
     share: 'Share invite',
     copied: 'Invite code copied',
+    copiedShort: 'Copied',
+    linkCopied: 'Invite link copied',
+    inviteLinkLabel: 'Your invite link',
+    inviteLinkHint: 'Opening it applies your code automatically.',
     shared: 'Invite ready to send',
+    ladderStart: 'Start',
+    ladderAt: (n: number) => `${n} ${n === 1 ? 'friend' : 'friends'}`,
+    nextUp: 'Next up',
     points: 'points',
     pointsSub: (p: number) => `+${p} per confirmed friend`,
     badge: 'Your badge',
@@ -86,9 +96,17 @@ const copy = {
     yourCode: 'የእርስዎ የግብዣ ኮድ',
     codeHint: 'ጓደኞች ይህን ኮድ በግብዣ ገጹ ላይ ያስገባሉ፣ ወይም በአገናኝዎ በኩል ይከፍታሉ።',
     copyCode: 'ኮድ ቅዳ',
+    copyLink: 'አገናኝ ቅዳ',
     share: 'ግብዣ አጋራ',
     copied: 'የግብዣ ኮድ ተቀድቷል',
+    copiedShort: 'ተቀድቷል',
+    linkCopied: 'የግብዣ አገናኝ ተቀድቷል',
+    inviteLinkLabel: 'የእርስዎ የግብዣ አገናኝ',
+    inviteLinkHint: 'ሲከፈት ኮድዎን በራስሰር ይተገብራል።',
     shared: 'ግብዣው ለመላክ ዝግጁ ነው',
+    ladderStart: 'መጀመሪያ',
+    ladderAt: (n: number) => `${n} ጓደኛ`,
+    nextUp: 'ቀጣይ',
     points: 'ነጥብ',
     pointsSub: (p: number) => `ለእያንዳንዱ የተረጋገጠ ጓደኛ +${p}`,
     badge: 'የእርስዎ ባጅ',
@@ -130,6 +148,23 @@ const copy = {
   },
 };
 
+function copyWithFallback(value: string): boolean {
+  try {
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(field);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 export function ReferralSheet({ lang, onClose, onToast, onProgramChange }: Props) {
   const c = copy[lang];
   const [program, setProgram] = useState<ReferralProgram>(() => readProgram());
@@ -141,6 +176,13 @@ export function ReferralSheet({ lang, onClose, onToast, onProgramChange }: Props
   const [friendError, setFriendError] = useState<'invalid' | 'own' | 'already' | null>(null);
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState<'invalid' | 'own' | 'already' | null>(null);
+  const [copied, setCopied] = useState<'code' | 'link' | null>(null);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   useEffect(
     () =>
@@ -165,7 +207,8 @@ export function ReferralSheet({ lang, onClose, onToast, onProgramChange }: Props
     haptic('tap');
     const text = inviteText(state.code, lang);
     if (inTelegram && webApp?.openTelegramLink) {
-      webApp.openTelegramLink(`https://t.me/share/url?url=&text=${encodeURIComponent(text)}`);
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteLink(state.code))}&text=${encodeURIComponent(inviteMessage(state.code, lang))}`;
+      webApp.openTelegramLink(shareUrl);
     } else if (navigator.share) {
       void navigator.share({ text }).catch(() => onToast(text));
     } else {
@@ -174,15 +217,17 @@ export function ReferralSheet({ lang, onClose, onToast, onProgramChange }: Props
     if (program.enabled) setState(recordShare());
   };
 
-  const copyCode = async () => {
+  const copyValue = (value: string, kind: 'code' | 'link', message: string) => {
     haptic('success');
-    try {
-      await navigator.clipboard.writeText(state.code);
-      onToast(c.copied);
-    } catch {
-      onToast(state.code);
-    }
+    setCopied(kind);
+    onToast(message);
+    const write = navigator.clipboard?.writeText(value);
+    if (write) write.then(() => haptic('success')).catch(() => copyWithFallback(value));
+    else copyWithFallback(value);
   };
+
+  const copyCode = () => void copyValue(state.code, 'code', c.copied);
+  const copyLink = () => void copyValue(inviteLink(state.code), 'link', c.linkCopied);
 
   const addFriend = () => {
     const result = confirmFriend(friendCode);
@@ -252,9 +297,33 @@ export function ReferralSheet({ lang, onClose, onToast, onProgramChange }: Props
                 </div>
                 <div className="ref-code" aria-live="polite">{state.code}</div>
                 <p className="ref-hint">{c.codeHint}</p>
+                <button
+                  type="button"
+                  className={`ref-linkrow${copied === 'link' ? ' is-copied' : ''}`}
+                  onClick={() => void copyLink()}
+                  aria-label={copied === 'link' ? c.linkCopied : `${c.copyLink}: ${inviteLink(state.code)}`}
+                >
+                  <span className="ref-linkrow-icon" aria-hidden="true">
+                    {copied === 'link' ? <IconCheck width={15} height={15} /> : <IconLink width={15} height={15} />}
+                  </span>
+                  <span className="ref-linkrow-text">
+                    <small>{c.inviteLinkLabel}</small>
+                    <b dir="ltr">{inviteLink(state.code).replace(/^https?:\/\//, '')}</b>
+                  </span>
+                  <span className="ref-linkrow-action" aria-live="polite">
+                    {copied === 'link' ? c.copiedShort : c.copyLink}
+                  </span>
+                </button>
+                <p className="ref-linkhint">{c.inviteLinkHint}</p>
                 <div className="ref-actions">
-                  <button className="ref-btn ref-btn-ghost" onClick={() => void copyCode()}>
-                    <IconCopy width={16} height={16} /> {c.copyCode}
+                  <button
+                    className={`ref-btn ref-btn-ghost${copied === 'code' ? ' is-copied' : ''}`}
+                    onClick={() => void copyCode()}
+                    aria-label={copied === 'code' ? c.copied : c.copyCode}
+                    aria-live="polite"
+                  >
+                    {copied === 'code' ? <IconCheck width={16} height={16} /> : <IconCopy width={16} height={16} />}
+                    {copied === 'code' ? c.copiedShort : c.copyCode}
                   </button>
                   <button className="ref-btn ref-btn-primary" onClick={share}>
                     <IconShare width={16} height={16} /> {c.share}
@@ -294,17 +363,26 @@ export function ReferralSheet({ lang, onClose, onToast, onProgramChange }: Props
                 <p className="ref-hint">
                   {next ? c.badgeNext(next.at - joined, tierName(next)) : c.badgeTop}
                 </p>
-                <div className="ref-tiers">
-                  {REFERRAL_TIERS.map((tier) => (
-                    <span
-                      key={tier.at}
-                      className={`ref-tier${joined >= tier.at ? ' ref-tier-reached' : ''}`}
-                      title={`${tierName(tier)} · ${tier.at}`}
-                    >
-                      {tier.mark}
-                    </span>
-                  ))}
-                </div>
+                <ol className="ref-ladder" aria-label={c.badge}>
+                  {REFERRAL_TIERS.map((tier) => {
+                    const reached = joined >= tier.at;
+                    const upcoming = next?.at === tier.at;
+                    const isCurrent = current.at === tier.at && !upcoming;
+                    return (
+                      <li
+                        key={tier.at}
+                        className={`ref-ladder-step${reached ? ' is-reached' : ''}${upcoming ? ' is-next' : ''}${isCurrent ? ' is-current' : ''}`}
+                      >
+                        <span className="ref-ladder-dot" aria-hidden="true">
+                          {reached ? <IconCheck width={15} height={15} /> : tier.mark}
+                        </span>
+                        <strong>{tierName(tier)}</strong>
+                        <small>{tier.at === 0 ? c.ladderStart : c.ladderAt(tier.at)}</small>
+                        {upcoming && <em className="ref-ladder-next">{c.nextUp}</em>}
+                      </li>
+                    );
+                  })}
+                </ol>
               </section>
 
               <section className={`ref-reward${rewardReady && !claimed ? ' ref-reward-ready' : ''}`}>
