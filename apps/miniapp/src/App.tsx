@@ -6,8 +6,8 @@ import { Profile } from './components/Profile';
 import { Composer } from './components/Composer';
 import { Admin } from './components/Admin';
 import { TabBar, type Tab } from './components/TabBar';
-import { IconGlobe } from './components/Icons';
-import { applyTelegramTheme, haptic, initTelegram, inTelegram, webApp } from './telegram';
+import { IconGlobe, IconMoon, IconSun } from './components/Icons';
+import { applyTelegramTheme, haptic, initTelegram, inTelegram, setScheme, webApp } from './telegram';
 import { readJson, writeJson, ensureAlias } from './storage';
 import { captureIncomingReferral } from './referral';
 
@@ -23,6 +23,12 @@ export default function App() {
     return param === 'write' || param === '1';
   });
   const [lang, setLang] = useState<'en' | 'am'>(() => readJson<'en' | 'am'>('lang', 'en'));
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = readJson<'light' | 'dark' | null>('theme', null);
+    if (saved === 'light' || saved === 'dark') return saved;
+    if (webApp?.colorScheme === 'dark') return 'dark';
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
   useState(() => ensureAlias());
   useEffect(() => {
     captureIncomingReferral();
@@ -62,6 +68,16 @@ export default function App() {
     document.documentElement.lang = lang === 'am' ? 'am' : 'en';
   }, [lang]);
 
+  useEffect(() => {
+    writeJson('theme', theme);
+    setScheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    haptic('tap');
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'));
+  };
+
   const showToast = (message: string) => {
     setToast(message);
     window.clearTimeout(toastTimer.current);
@@ -96,6 +112,15 @@ export default function App() {
           </div>
         </div>
         <div className="topbar-actions">
+          <button
+            className="pill-btn theme-btn"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
+          >
+            {theme === 'dark' ? <IconSun width={16} height={16} aria-hidden="true" /> : <IconMoon width={16} height={16} aria-hidden="true" />}
+          </button>
           <button
             className="pill-btn lang-btn"
             onClick={() => setLang(lang === 'en' ? 'am' : 'en')}

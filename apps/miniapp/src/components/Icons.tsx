@@ -126,6 +126,14 @@ export const IconCopy = (p: P) => (
   <S {...p}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 6.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1.5" /></S>
 );
 
+export const IconMoon = (p: P) => (
+  <S {...p}><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></S>
+);
+
+export const IconSun = (p: P) => (
+  <S {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" /></S>
+);
+
 export const IconDownload = (p: P) => (
   <S {...p}><path d="M12 3v11" /><path d="M7.5 10 12 14.5 16.5 10" /><path d="M4 17v2.5a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V17" /></S>
 );

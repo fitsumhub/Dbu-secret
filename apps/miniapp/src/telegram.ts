@@ -83,14 +83,28 @@ function hexToRgb(hex: string): [number, number, number] | null {
 }
 void hexToRgb;
 
+let schemeOverride: 'light' | 'dark' | null = null;
+
+export function applyScheme(scheme: 'light' | 'dark'): void {
+  // Quiet Commons holds its own palette; the scheme only picks the variant.
+  document.documentElement.dataset.scheme = scheme;
+  const chrome = scheme === 'dark' ? '#221f19' : '#f6f1e8';
+  webApp?.setHeaderColor?.(chrome);
+  webApp?.setBackgroundColor?.(chrome);
+}
+
+// An explicit choice from the theme toggle wins over Telegram's colour scheme.
+export function setScheme(scheme: 'light' | 'dark'): void {
+  schemeOverride = scheme;
+  applyScheme(scheme);
+}
+
 export function applyTelegramTheme(): void {
-  const root = document.documentElement;
-  const dark = (webApp?.colorScheme ?? 'light') === 'dark';
-  // Quiet Commons holds its own palette; Telegram only picks the variant.
-  root.dataset.scheme = dark ? 'dark' : 'light';
-  const header = dark ? '#221f19' : '#f6f1e8';
-  webApp?.setHeaderColor?.(header);
-  webApp?.setBackgroundColor?.(header);
+  if (schemeOverride) {
+    applyScheme(schemeOverride);
+    return;
+  }
+  applyScheme((webApp?.colorScheme ?? 'light') === 'dark' ? 'dark' : 'light');
 }
 
 export function initTelegram(): void {

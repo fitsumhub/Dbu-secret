@@ -5159,13 +5159,13 @@ html[data-scheme='dark'] {
 }
 
 .row-icon-download {
-  background: rgba(47, 107, 79, 0.12);
-  color: #2f6b4f;
+  background: var(--accent-soft);
+  color: var(--tg-button);
 }
 
 .row-pill-download {
-  background: #2f6b4f;
-  color: #f6f1e8;
+  background: var(--tg-button);
+  color: var(--tg-button-text);
   font-size: 10.5px;
   padding: 5px 10px;
 }
@@ -5982,6 +5982,57 @@ html[data-scheme='dark'] {
 @media (prefers-reduced-motion: reduce) {
   .admin-switch,
   .admin-switch-thumb {
+    transition: none;
+  }
+}
+
+/* --- Theme toggle + scheme transitions --- */
+.theme-btn {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+  border-radius: 999px;
+}
+
+.theme-btn svg {
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.theme-btn:hover svg {
+  transform: rotate(-14deg) scale(1.06);
+}
+
+.theme-btn:active svg {
+  transform: scale(0.9);
+}
+
+body,
+.topbar,
+.tabbar,
+.card,
+.pill-btn,
+.sheet,
+.screen {
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .topbar,
+  .tabbar,
+  .card,
+  .pill-btn,
+  .sheet,
+  .screen,
+  .theme-btn svg {
     transition: none;
   }
 }
